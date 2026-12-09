@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090d18">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Crypto AI">
+  <title>CRYPTO AI BOT</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icon-180.png">
+  <style>
+    :root{color-scheme:dark;--bg:#090d18;--panel:#111a2b;--panel2:#172238;--line:#26344c;--muted:#9aabc4;--white:#f4f7fc;--green:#29d391;--red:#ff647c;--yellow:#ffc857;--blue:#6ca8ff}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172744 0,#090d18 55%);color:var(--white);font:15px system-ui,-apple-system,Segoe UI,sans-serif;padding:env(safe-area-inset-top) 16px calc(22px + env(safe-area-inset-bottom))}
+    main{max-width:760px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0 14px}.brand{font-weight:850;letter-spacing:1.5px;font-size:19px}.sub{color:var(--muted);font-size:12px;margin-top:3px}.pill{border:1px solid #285a4b;color:var(--green);padding:6px 10px;border-radius:20px;font-size:11px;font-weight:700}
+    .panel{background:linear-gradient(145deg,rgba(23,34,56,.96),rgba(15,23,39,.96));border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 12px 30px #0003}
+    h2{font-size:14px;margin:0 0 12px;color:#dce7f8}.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    select,button{width:100%;border-radius:12px;border:1px solid var(--line);padding:13px;background:#0d1525;color:var(--white);font:inherit}
+    button{background:linear-gradient(100deg,#2476ed,#5b68f2);border:0;font-weight:800;letter-spacing:.3px;padding:16px;cursor:pointer}
+    button:disabled{opacity:.55;cursor:wait}.analyze{margin-top:12px}.hint{color:var(--muted);font-size:12px;line-height:1.5;margin:10px 2px 0}
+    .result{display:flex;align-items:center;justify-content:space-between;gap:10px}.signal{font-size:32px;font-weight:900;letter-spacing:1px}.buy{color:var(--green)}.sell{color:var(--red)}.hold{color:var(--yellow)}.score{font-size:13px;color:var(--muted);text-align:right}
+    .metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.metric{background:#0b1424;border:1px solid #22314a;border-radius:12px;padding:11px}.metric span{display:block;color:var(--muted);font-size:11px}.metric strong{display:block;font-size:16px;margin-top:5px}
+    .chartwrap{height:420px;overflow:hidden;border-radius:12px;background:#0b1424}.chartwrap iframe{width:100%;height:100%;border:0}
+    .status{font-size:12px;color:var(--muted);margin-top:9px;min-height:18px}.foot{font-size:11px;color:var(--muted);line-height:1.5;text-align:center;padding:12px 5px}
+    .history{font-size:12px;color:var(--muted);line-height:1.7}.history b{color:var(--white)}
+    @media(max-width:420px){.chartwrap{height:360px}.signal{font-size:28px}}
+  </style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div><div class="brand">CRYPTO AI BOT</div><div class="sub">Scanner technique · analyse à la demande</div></div>
+    <div class="pill">V1 · DÉMO</div>
+  </header>
+
+  <section class="panel">
+    <h2>Choisir le marché</h2>
+    <div class="controls">
+      <select id="symbol" aria-label="Crypto">
+        <option value="BTCUSDT" data-tv="BINANCE:BTCUSDT">Bitcoin · BTC</option>
+        <option value="SOLUSDT" data-tv="BINANCE:SOLUSDT">Solana · SOL</option>
+        <option value="DOGEUSDT" data-tv="BINANCE:DOGEUSDT">Dogecoin · DOGE</option>
+        <option value="PEPEUSDT" data-tv="BINANCE:PEPEUSDT">Pepe · PEPE</option>
+      </select>
+      <select id="interval" aria-label="Unité de temps">
+        <option value="5m">5 minutes</option><option value="15m" selected>15 minutes</option><option value="1h">1 heure</option><option value="4h">4 heures</option>
+      </select>
+    </div>
+    <button class="analyze" id="analyze">ANALYSER MAINTENANT</button>
+    <div class="status" id="status">Prêt. Appuie sur « Analyser maintenant » pour récupérer les dernières données.</div>
+    <p class="hint">Les données sont récupérées uniquement au clic. Connexion Internet nécessaire pour l'analyse.</p>
+  </section>
+
+  <section class="panel" aria-live="polite">
+    <h2>Résultat de l'analyse</h2>
+    <div class="result"><div><div class="sub">SIGNAL</div><div class="signal hold" id="signal">EN ATTENTE</div></div><div class="score" id="score">Aucune analyse<br>effectuée</div></div>
+    <div class="metrics" style="margin-top:14px">
+      <div class="metric"><span>Dernier cours clôturé</span><strong id="price">—</strong></div>
+      <div class="metric"><span>RSI (14)</span><strong id="rsi">—</strong></div>
+      <div class="metric"><span>EMA 9 / 21</span><strong id="ema">—</strong></div>
+      <div class="metric"><span>MACD</span><strong id="macd">—</strong></div>
+    </div>
+    <p class="hint" id="explain">Le signal sera calculé à partir de plusieurs indicateurs. Il ne garantit aucun résultat.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Graphique TradingView</h2>
+    <div class="chartwrap"><iframe id="tv" title="Graphique TradingView" loading="lazy" src="https://s.tradingview.com/widgetembed/?frameElementId=tradingview_widget&symbol=BINANCE%3ABTCUSDT&interval=15&hidesidetoolbar=1&symboledit=1&saveimage=0&toolbarbg=0b1424&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1&studies=[]&locale=fr"></iframe></div>
+    <p class="hint">Le graphique TradingView est intégré pour visualiser le marché. Le calcul du signal utilise les données de bougies récupérées séparément.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Dernière analyse</h2>
+    <div class="history" id="history">Aucun signal enregistré sur cette session.</div>
+  </section>
+  <div class="foot">Outil éducatif expérimental. BUY/SELL/HOLD sont des signaux techniques indicatifs, pas des conseils financiers. Vérifie toujours le marché et le risque avant toute décision. Pas d'exécution automatique d'ordres.</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const symbol = $('symbol'), interval = $('interval');
+function fmt(n,d=4){return Number(n).toLocaleString('fr-FR',{maximumFractionDigits:d});}
+function ema(values, period){
+  const k=2/(period+1); let prev=values[0]; const out=[prev];
+  for(let i=1;i<values.length;i++){prev=values[i]*k+prev*(1-k);out.push(prev);}
+  return out;
+}
+function rsi(values, period=14){
+  let gains=0,losses=0;
+  for(let i=1;i<=period;i++){const diff=values[i]-values[i-1];gains+=Math.max(diff,0);losses+=Math.max(-diff,0);}
+  let avgG=gains/period,avgL=losses/period, result=Array(period).fill(null);
+  result.push(avgL===0?100:100-100/(1+avgG/avgL));
+  for(let i=period+1;i<values.length;i++){
+    const diff=values[i]-values[i-1];avgG=(avgG*(period-1)+Math.max(diff,0))/period;avgL=(avgL*(period-1)+Math.max(-diff,0))/period;
+    result.push(avgL===0?100:100-100/(1+avgG/avgL));
+  }
+  return result;
+}
+function analyze(candles){
+  // Binance renvoie la bougie en cours en dernière position : on l'exclut.
+  const closed=candles.slice(0,-1), closes=closed.map(c=>Number(c[4])), vols=closed.map(c=>Number(c[5]));
+  if(closes.length<205) throw new Error("Pas assez de bougies pour calculer l'EMA 200.");
+  const e9=ema(closes,9),e21=ema(closes,21),e200=ema(closes,200), rv=rsi(closes,14);
+  const macdLine=ema(closes,12).map((v,i)=>v-ema(closes,26)[i]);
+  const signalLine=ema(macdLine,9), i=closes.length-1, prev=i-1;
+  const avgVol=vols.slice(-21,-1).reduce((a,b)=>a+b,0)/20;
+  let score=0, reasons=[];
+  if(e9[i]>e21[i]){score++;reasons.push("EMA 9 au-dessus de EMA 21");}else{score--;reasons.push("EMA 9 sous EMA 21");}
+  if(closes[i]>e200[i]){score++;reasons.push("cours au-dessus de EMA 200");}else{score--;reasons.push("cours sous EMA 200");}
+  if(rv[i]>=50 && rv[i]<=70){score++;reasons.push("RSI favorable (50–70)");}
+  else if(rv[i]<45){score--;reasons.push("RSI faible (<45)");}
+  if(macdLine[i]>signalLine[i] && macdLine[prev]<=signalLine[prev]){score+=2;reasons.push("croisement MACD haussier récent");}
+  else if(macdLine[i]<signalLine[i] && macdLine[prev]>=signalLine[prev]){score-=2;reasons.push("croisement MACD baissier récent");}
+  else if(macdLine[i]>signalLine[i]){score++;reasons.push("MACD au-dessus de sa ligne signal");}
+  else{score--;reasons.push("MACD sous sa ligne signal");}
+  if(vols[i]>avgVol*1.2){score+=closes[i]>closes[prev]?1:-1;reasons.push("volume supérieur à la moyenne");}
+  let verdict=score>=3?"BUY":score<=-3?"SELL":"HOLD";
+  return {verdict,score,price:closes[i],rsi:rv[i],e9:e9[i],e21:e21[i],macd:macdLine[i]-signalLine[i],reasons,time:new Date(Number(closed[i][6])).toLocaleString('fr-FR')};
+}
+function setChart(){
+  const tv=symbol.selectedOptions[0].dataset.tv;
+  const iv=interval.value==='5m'?'5':interval.value==='15m'?'15':interval.value==='1h'?'60':'240';
+  $('tv').src=`https://s.tradingview.com/widgetembed/?frameElementId=tradingview_widget&symbol=${encodeURIComponent(tv)}&interval=${iv}&hidesidetoolbar=1&symboledit=1&saveimage=0&toolbarbg=0b1424&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1&studies=[]&locale=fr`;
+}
+symbol.addEventListener('change',setChart);interval.addEventListener('change',setChart);
+$('analyze').addEventListener('click',async()=>{
+  const btn=$('analyze');btn.disabled=true;btn.textContent="ANALYSE EN COURS…";$('status').textContent="Récupération des données de marché…";
+  try{
+    const url=`https://api.binance.com/api/v3/klines?symbol=${symbol.value}&interval=${interval.value}&limit=250`;
+    const res=await fetch(url,{cache:'no-store'});if(!res.ok)throw new Error("Source de données indisponible (HTTP "+res.status+").");
+    const data=await res.json();if(!Array.isArray(data)||data.length<206)throw new Error("Données insuffisantes pour cette crypto.");
+    const a=analyze(data);
+    $('signal').textContent=a.verdict;$('signal').className='signal '+(a.verdict==='BUY'?'buy':a.verdict==='SELL'?'sell':'hold');
+    $('score').innerHTML=`Score technique<br><b>${a.score>0?'+':''}${a.score} points</b>`;
+    $('price').textContent=fmt(a.price,8);$('rsi').textContent=fmt(a.rsi,1);
+    $('ema').textContent=`${fmt(a.e9,5)} / ${fmt(a.e21,5)}`;$('macd').textContent=fmt(a.macd,8);
+    $('explain').textContent=`Bougie clôturée : ${a.time}. ${a.reasons.join(" · ")}. Le score est une règle technique simple, non une probabilité de gain.`;
+    $('history').innerHTML=`<b>${a.verdict}</b> · ${symbol.value} · ${interval.value} · ${a.time}<br>Score : ${a.score} · Prix : ${fmt(a.price,8)}`;
+    $('status').textContent="Analyse terminée. Les données proviennent de Binance.";
+  }catch(err){$('status').textContent=err.message+" Réessaie plus tard."; $('signal').textContent="ERREUR";$('signal').className='signal hold';}
+  finally{btn.disabled=false;btn.textContent="ANALYSER MAINTENANT";}
+});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
